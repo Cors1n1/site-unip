@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Editar Aluno{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Cria um layout de duas colunas */
+            gap: 20px 25px; /* Espaçamento vertical e horizontal */
+        }
+        
+        /* Faz com que alguns campos ocupem a largura total */
+        .form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        /* Estilo para a seleção de cursos em "pills" */
+        .course-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .course-selector label {
+            display: inline-block;
+            background-color: var(--background-color);
+            color: var(--secondary-text-color);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease-in-out;
+            margin: 0;
+        }
+
+        .course-selector input[type="checkbox"] {
+            display: none; /* Esconde o checkbox padrão */
+        }
+
+        .course-selector input[type="checkbox"]:checked + label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .course-selector label:hover {
+            border-color: var(--primary-color);
+        }
+        
+        /* Botões de ação do formulário */
+        .form-actions {
+            grid-column: 1 / -1; /* Ocupa a largura total */
+            display: flex;
+            justify-content: flex-end; /* Alinha os botões à direita */
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .form-actions button, .form-actions a {
+            padding: 12px 30px;
+        }
+        
+        /* Título para a seção de acesso */
+        .section-title {
+            grid-column: 1 / -1;
+            font-size: 1.5em;
+            font-weight: 400;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin: 20px 0 10px 0;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr; /* Coluna única em telas menores */
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Editar Aluno: {{ aluno.nome }}</h1>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>Nome do Aluno (não pode ser alterado)</label>
+                    <input type="text" value="{{ aluno.nome }}" readonly disabled>
+                </div>
+
+                <div class="form-group">
+                    <label for="nascimento">Data de Nascimento:</label>
+                    <input type="date" id="nascimento" name="nascimento" required value="{{ aluno.nascimento }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-mail:</label>
+                    <input type="email" id="email" name="email" value="{{ aluno.email if aluno.email }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="celular">Número de Celular:</label>
+                    <input type="tel" id="celular" name="celular" placeholder="(XX) XXXXX-XXXX" value="{{ aluno.celular if aluno.celular }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="cep">CEP:</label>
+                    <input type="text" id="cep" name="cep" required value="{{ aluno.cep if aluno.cep }}">
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="rua">Endereço (Rua):</label>
+                    <input type="text" id="rua" name="rua" value="{{ aluno.rua if aluno.rua }}" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="bairro">Bairro:</label>
+                    <input type="text" id="bairro" name="bairro" value="{{ aluno.bairro if aluno.bairro }}" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="cidade">Cidade:</label>
+                    <input type="text" id="cidade" name="cidade" value="{{ aluno.cidade if aluno.cidade }}" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="numero">Número:</label>
+                    <input type="text" id="numero" name="numero" required value="{{ aluno.numero if aluno.numero }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="complemento">Complemento:</label>
+                    <input type="text" id="complemento" name="complemento" value="{{ aluno.complemento if aluno.complemento }}">
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">Curso(s):</label>
+                    <div class="course-selector">
+                        <input type="checkbox" id="curso_lp" name="curso" value="Lógica de Programação" {% if 'Lógica de Programação' in aluno.curso %}checked{% endif %}>
+                        <label for="curso_lp">Lógica de Programação</label>
+                        
+                        <input type="checkbox" id="curso_ling" name="curso" value="Linguagens de Programação" {% if 'Linguagens de Programação' in aluno.curso %}checked{% endif %}>
+                        <label for="curso_ling">Linguagens de Programação</label>
+                        
+                        <input type="checkbox" id="curso_alg" name="curso" value="Algorítimos e Estruturas de dados" {% if 'Algorítimos e Estruturas de dados' in aluno.curso %}checked{% endif %}>
+                        <label for="curso_alg">Algorítimos e Estruturas de dados</label>
+                    </div>
+                </div>
+
+                 <div class="form-group full-width">
+                    <label for="horas_estudo">Média de Horas de Estudo:</label>
+                    <input type="number" step="0.5" id="horas_estudo" name="horas_estudo" required value="{{ aluno.horas_estudo }}">
+                </div>
+
+                {% if usuario %}
+                <h2 class="section-title">Configurações de Acesso</h2>
+                
+                <div class="form-group">
+                    <label for="role">Permissão (Função):</label>
+                    <select id="role" name="role">
+                        <option value="aluno" {% if usuario.role == 'aluno' %}selected{% endif %}>Aluno</option>
+                        <option value="professor" {% if usuario.role == 'professor' %}selected{% endif %}>Professor</option>
+                        <option value="admin" {% if usuario.role == 'admin' %}selected{% endif %}>Administrador</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    </div>
+
+                <div class="form-group">
+                    <label for="nova_senha">Nova Senha (opcional):</label>
+                    <input type="password" id="nova_senha" name="nova_senha">
+                </div>
+                <div class="form-group">
+                    <label for="confirmar_nova_senha">Confirmar Nova Senha:</label>
+                    <input type="password" id="confirmar_nova_senha" name="confirmar_nova_senha">
+                </div>
+                {% endif %}
+                
+                <div class="form-actions">
+                    <a href="{{ url_for('gerenciar_alunos') }}" class="action-btn cancel-btn">Cancelar</a>
+                    <button type="submit" class="action-btn save-btn">Salvar Alterações</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('cep').addEventListener('blur', function() {
+        const cep = this.value.replace(/\D/g, '');
+        if (cep.length === 8) {
+            fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.erro) {
+                        document.getElementById('rua').value = data.logradouro;
+                        document.getElementById('bairro').value = data.bairro;
+                        document.getElementById('cidade').value = data.localidade;
+                    } else {
+                        alert('CEP não encontrado.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar o CEP:', error);
+                    alert('Erro ao buscar o CEP. Tente novamente.');
+                });
+        }
+    });
+</script>
+{% endblock %}

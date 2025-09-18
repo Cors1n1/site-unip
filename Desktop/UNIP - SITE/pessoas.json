@@ -1,0 +1,96 @@
+[
+    {
+        "nome": "Aluno",
+        "nascimento": "2005-07-14",
+        "curso": [
+            "Lógica de Programação",
+            "Linguagens de Programação",
+            "Algorítimos e Estruturas de dados"
+        ],
+        "horas_estudo": 10.0,
+        "celular": "",
+        "cep": "",
+        "rua": "",
+        "bairro": "",
+        "cidade": "",
+        "numero": "",
+        "complemento": "",
+        "idade": 20,
+        "conquistas": [],
+        "hub_order": [
+            "card-provas",
+            "card-aulas",
+            "card-exercicios",
+            "card-turma",
+            "card-forum",
+            "card-progresso",
+            "card-ranking",
+            "card-boletim",
+            "card-ia"
+        ],
+        "profile_pic": null
+    },
+    {
+        "nome": "Professor",
+        "nascimento": "2005-07-14",
+        "curso": [
+            "Lógica de Programação",
+            "Linguagens de Programação",
+            "Algorítimos e Estruturas de dados"
+        ],
+        "horas_estudo": 10.0,
+        "celular": "",
+        "cep": "",
+        "rua": "",
+        "bairro": "",
+        "cidade": "",
+        "numero": "",
+        "complemento": "",
+        "idade": 20,
+        "hub_order": [
+            "card-aulas",
+            "card-turma",
+            "card-gerenciar-aulas",
+            "card-provas",
+            "card-exercicios",
+            "card-forum",
+            "card-gerenciar-exercicios",
+            "card-gerenciar-provas",
+            "card-resultados",
+            "card-ia"
+        ]
+    },
+    {
+        "nome": "ADMIN",
+        "idade": null,
+        "curso": [],
+        "horas_estudo": 6.5,
+        "profile_pic": null,
+        "nascimento": "",
+        "celular": "",
+        "cep": "",
+        "rua": "",
+        "bairro": "",
+        "cidade": "",
+        "numero": "",
+        "complemento": "",
+        "email": "",
+        "hub_order": [
+            "card-aulas",
+            "card-turma",
+            "card-exercicios",
+            "card-provas",
+            "card-forum",
+            "card-gerenciar-alunos",
+            "card-gerenciar-professores",
+            "card-gerenciar-admins",
+            "card-gerenciar-aulas",
+            "card-gerenciar-exercicios",
+            "card-gerenciar-provas",
+            "card-resultados",
+            "card-ia",
+            "card-relatorio",
+            "card-logs"
+        ]
+    }
+]

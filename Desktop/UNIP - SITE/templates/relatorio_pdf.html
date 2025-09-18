@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <title>Relatório de Alunos</title>
+    <meta charset="utf-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+            
+            @bottom-right {
+                content: "Página " counter(page) " de " counter(pages);
+                font-family: 'Poppins', sans-serif;
+                font-size: 9pt;
+                color: #888;
+            }
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            font-size: 10pt;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        /* --- Cabeçalho --- */
+        .header {
+            text-align: center;
+            border-bottom: 2px solid {{ theme_color | default('#4e73df') }};
+            padding-bottom: 15px;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            color: {{ theme_color | default('#4e73df') }};
+            margin: 0;
+            font-size: 26pt;
+            font-weight: 700;
+        }
+        .header p {
+            color: #666;
+            margin: 5px 0 0;
+            font-size: 11pt;
+        }
+
+        /* --- Seção de Resumo com Cards --- */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background-color: #f8f9fa;
+            border-left: 5px solid {{ theme_color | default('#4e73df') }};
+            padding: 15px 20px;
+            border-radius: 8px;
+        }
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: {{ theme_color | default('#4e73df') }};
+        }
+        .stat-card .label {
+            font-size: 0.9em;
+            font-weight: 500;
+            color: #6c757d;
+        }
+
+        .data-section {
+            margin-bottom: 30px;
+            break-inside: avoid; /* Tenta evitar que a seção quebre entre páginas */
+        }
+        .data-section h3 {
+            font-size: 14pt;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+        .data-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            column-count: 2; 
+        }
+        .data-section li {
+            padding: 5px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            break-inside: auto;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: {{ theme_color | default('#4e73df') }};
+            color: white;
+            font-weight: 600;
+            font-size: 11pt;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tbody tr {
+            page-break-inside: avoid; 
+        }
+
+        /* --- Rodapé --- */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 9pt;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Relatório da Plataforma</h1>
+        <p>Documento gerado pelo Sistema Acadêmico em {{ data_hoje }}</p>
+    </div>
+
+    {% if dados %}
+    <div class="data-section">
+        <h3>Resumo Geral</h3>
+        <div class="summary-grid">
+            <div class="stat-card">
+                <div class="value">{{ dados.total_alunos }}</div>
+                <div class="label">Total de Alunos</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">{{ dados.media_idades }}</div>
+                <div class="label">Média de Idade (anos)</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">{{ dados.media_horas }}</div>
+                <div class="label">Média de Estudo (h/dia)</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">{{ dados.total_cursos }}</div>
+                <div class="label">Cursos Disponíveis</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="data-section">
+        <h3>Alunos por Curso</h3>
+        <ul>
+            {% for curso, count in dados.alunos_por_curso.items() %}
+            <li><strong>{{ curso }}:</strong> {{ count }} aluno(s)</li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <div class="data-section">
+        <h3>Distribuição por Faixa Etária</h3>
+        <ul>
+            {% for faixa, count in dados.faixas_idade.items() %}
+            <li><strong>{{ faixa }} anos:</strong> {{ count }} aluno(s)</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    {% endif %}
+
+    <div class="data-section">
+        <h3>Lista Detalhada de Alunos</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Idade</th>
+                    <th>Curso(s)</th>
+                    <th>Horas/Dia</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for aluno in alunos %}
+                <tr>
+                    <td>{{ aluno.nome }}</td>
+                    <td>{{ aluno.idade }}</td>
+                    <td>{{ aluno.curso | join(', ') }}</td>
+                    <td>{{ aluno.horas_estudo }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

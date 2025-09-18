@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <title>Relatório de Prova - {{ prova.titulo }}</title>
+    <meta charset="utf-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+            
+            @bottom-right {
+                content: "Página " counter(page);
+                font-family: 'Poppins', sans-serif;
+                font-size: 9pt;
+                color: #999;
+            }
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            font-size: 10pt;
+            color: #343a40;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 3px solid {{ theme_color | default('#4e73df') }};
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 22pt;
+            color: #343a40;
+            margin: 0;
+            font-weight: 600;
+        }
+        .header p {
+            color: #6c757d;
+            margin: 0;
+            font-size: 10pt;
+            text-align: right;
+        }
+
+        .details-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+        .details-card .label {
+            font-size: 10pt;
+            font-weight: 500;
+            color: #6c757d;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .details-card .value {
+            font-size: 18pt;
+            font-weight: 600;
+            color: {{ theme_color | default('#4e73df') }};
+            margin: 5px 0 0 0;
+        }
+        .course-value {
+             font-size: 14pt !important;
+             color: #343a40 !important;
+        }
+
+        .results-title {
+            font-size: 14pt;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            font-size: 11pt;
+            color: #495057;
+            text-transform: uppercase;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .summary-grid {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            break-inside: avoid;
+        }
+        .summary-card {
+            text-align: center;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .summary-card .value {
+            font-size: 20pt;
+            font-weight: 700;
+            color: {{ theme_color | default('#4e73df') }};
+        }
+        .summary-card .label {
+            font-size: 10pt;
+            font-weight: 500;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>Relatório de Desempenho</h1>
+        </div>
+        <div>
+            <p><strong>Prova:</strong> {{ prova.titulo }}<br>Gerado em: {{ data_hoje }}</p>
+        </div>
+    </div>
+
+    <div class="details-card">
+        <p class="label">Curso</p>
+        <h2 class="value course-value">{{ prova.curso }}</h2>
+    </div>
+
+    <h3 class="results-title">Resultados Individuais</h3>
+    
+    {% if resultados %}
+    <table>
+        <thead>
+            <tr>
+                <th>Aluno</th>
+                <th>Data</th>
+                <th>Pontuação</th>
+                <th>Aproveitamento</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for resultado in resultados %}
+            <tr>
+                <td>{{ resultado.usuario }}</td>
+                <td>{{ resultado.data }}</td>
+                <td><strong>{{ resultado.pontuacao }} / {{ resultado.total_questoes }}</strong></td>
+                <td>{{ "%.1f"|format((resultado.pontuacao / resultado.total_questoes) * 100) }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="value">{{ summary.participantes }}</div>
+            <div class="label">Total de Participantes</div>
+        </div>
+        <div class="summary-card">
+            <div class="value">{{ "%.1f"|format(summary.media_aproveitamento) }}%</div>
+            <div class="label">Média de Aproveitamento</div>
+        </div>
+    </div>
+
+    {% else %}
+    <p>Nenhum resultado encontrado para esta prova.</p>
+    {% endif %}
+</body>
+</html>

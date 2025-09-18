@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Logs do Sistema{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .logs-list {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .log-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-left-width: 5px; /* Borda lateral colorida */
+            border-radius: 8px;
+        }
+
+        /* Cores da borda baseadas no nível do log */
+        .log-card.info { border-left-color: var(--primary-color); }
+        .log-card.warning { border-left-color: #f39c12; }
+        .log-card.error { border-left-color: var(--danger-color); }
+
+        .log-icon {
+            font-size: 1.5em;
+            flex-shrink: 0;
+        }
+        .log-icon.info { color: var(--primary-color); }
+        .log-icon.warning { color: #f39c12; }
+        .log-icon.error { color: var(--danger-color); }
+
+        .log-content {
+            flex-grow: 1;
+        }
+
+        .log-message {
+            font-size: 1em;
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--text-color);
+            margin: 0 0 8px 0;
+            white-space: pre-wrap; /* Mantém a formatação do log */
+            word-break: break-word;
+        }
+
+        .log-meta {
+            font-size: 0.85em;
+            color: var(--secondary-text-color);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">Logs de Atividade do Sistema</h1>
+        <p>As atividades mais recentes são exibidas no topo.</p>
+    </div>
+    <div class="card-body">
+        {% if log_entries %}
+            <div class="logs-list">
+                {% for entry in log_entries %}
+                <div class="log-card {{ entry.level | lower }}">
+                    <div class="log-icon {{ entry.level | lower }}">
+                        {% if entry.level == 'INFO' %}<i class="fas fa-info-circle"></i>
+                        {% elif entry.level == 'WARNING' %}<i class="fas fa-exclamation-triangle"></i>
+                        {% elif entry.level == 'ERROR' %}<i class="fas fa-times-circle"></i>
+                        {% else %}<i class="fas fa-file-alt"></i>{% endif %}
+                    </div>
+                    <div class="log-content">
+                        <p class="log-message">{{ entry.message }}</p>
+                        <div class="log-meta">
+                            <span>{{ entry.timestamp }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-data mt-3">Nenhuma atividade registrada ainda.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

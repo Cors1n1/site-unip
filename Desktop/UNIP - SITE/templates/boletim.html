@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Meu Boletim{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        /* --- NOVO ESTILO PARA O BOLETIM --- */
+        .results-list {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .result-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 25px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 15px var(--shadow-color);
+        }
+
+        .result-info {
+            flex-grow: 1;
+        }
+        .result-info h3 {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+        }
+        .result-info .meta {
+            font-size: 0.9em;
+            color: var(--secondary-text-color);
+        }
+        .result-info .course-pill {
+            display: inline-block;
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            color: var(--secondary-text-color);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 500;
+            margin-right: 10px;
+        }
+
+        .result-score-visual {
+            width: 200px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+        .score-text {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 20px;
+            height: 10px;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 20px;
+        }
+
+        .card-header .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .card-header .export-btn {
+            background-color: #5a6268;
+            color: white;
+        }
+        .card-header .export-btn:hover {
+            background-color: #4a4f54;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="card-title m-0">Meu Boletim</h1>
+            <p style="margin: 5px 0 0; color: var(--secondary-text-color);">Seu histórico de resultados em todas as avaliações.</p>
+        </div>
+        <div class="export-buttons">
+            <a id="export-pdf-btn" href="{{ url_for('exportar_boletim', formato='pdf') }}" class="action-btn export-btn">
+                <i class="fas fa-file-pdf" style="margin-right: 8px;"></i>Exportar PDF
+            </a>
+            <a href="{{ url_for('exportar_boletim', formato='excel') }}" class="action-btn export-btn">
+                <i class="fas fa-file-excel" style="margin-right: 8px;"></i>Exportar Excel
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if resultados %}
+            <div class="results-list">
+                {% for resultado in resultados | sort(attribute='data', reverse=true) %}
+                <div class="result-card">
+                    <div class="result-info">
+                        <h3>{{ resultado.titulo_prova }}</h3>
+                        <div class="meta">
+                            <span class="course-pill">{{ resultado.curso }}</span>
+                            <span>Realizado em: {{ resultado.data }}</span>
+                        </div>
+                    </div>
+                    <div class="result-score-visual">
+                        <div class="score-text">{{ resultado.pontuacao }} / {{ resultado.total_questoes }}</div>
+                        {% set aproveitamento = (resultado.pontuacao / resultado.total_questoes) * 100 if resultado.total_questoes > 0 else 0 %}
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: {{ aproveitamento }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-data mt-3">Você ainda não realizou nenhuma prova. Seus resultados aparecerão aqui.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const pdfBtn = document.getElementById('export-pdf-btn');
+        if (pdfBtn) {
+            pdfBtn.addEventListener('click', (event) => {
+                event.preventDefault(); 
+                
+                const rootStyles = getComputedStyle(document.documentElement);
+                const currentColor = rootStyles.getPropertyValue('--primary-color').trim();
+                
+                const url = event.currentTarget.href + '?color=' + encodeURIComponent(currentColor);
+                
+                window.location.href = url;
+            });
+        }
+    });
+</script>
+{% endblock %}

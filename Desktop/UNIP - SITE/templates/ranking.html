@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Ranking da Turma{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+
+        .course-section {
+            margin-bottom: 40px;
+        }
+
+        .course-title {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .course-title strong {
+            color: var(--primary-color);
+        }
+
+        /* Contêiner do Pódio */
+        .podium-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .podium-place {
+            text-align: center;
+            width: 150px;
+        }
+        .podium-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--surface-color);
+            border: 4px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin: 0 auto 10px;
+        }
+        .podium-name { font-weight: 600; font-size: 1.1em; }
+        .podium-score { color: var(--secondary-text-color); font-size: 0.9em; }
+        .podium-rank {
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: white;
+        }
+        
+        /* Cores do Pódio */
+        .rank-1 .podium-avatar { border-color: #ffd700; }
+        .rank-1 .podium-rank { background-color: #ffd700; height: 120px; }
+        
+        .rank-2 .podium-avatar { border-color: #c0c0c0; }
+        .rank-2 .podium-rank { background-color: #c0c0c0; height: 80px; }
+
+        .rank-3 .podium-avatar { border-color: #cd7f32; }
+        .rank-3 .podium-rank { background-color: #cd7f32; height: 50px; }
+
+        /* Lista de Classificação Geral */
+        .ranking-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .rank-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+        }
+        .rank-item.is-user {
+            border-color: var(--primary-color);
+            background-color: var(--background-color);
+            transform: scale(1.02);
+        }
+
+        .rank-position { font-size: 1.2em; font-weight: 700; color: var(--secondary-text-color); width: 40px; text-align: center; }
+        .rank-name { flex-grow: 1; font-weight: 500; margin-left: 15px; }
+        .rank-score { font-size: 1.2em; font-weight: 600; color: var(--primary-color); }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">Ranking da Turma</h1>
+        <p>Veja sua posição em cada curso com base na média de acertos em todas as provas.</p>
+    </div>
+    <div class="card-body">
+        
+        {% if rankings %}
+            {% for curso, ranking in rankings.items() %}
+                <div class="course-section">
+                    <h2 class="course-title">Curso: <strong>{{ curso }}</strong></h2>
+
+                    <div class="podium-container">
+                        {% if ranking[1] %}
+                        <div class="podium-place rank-2">
+                            <div class="podium-avatar"><span>{{ ranking[1].nome[0] | upper }}</span></div>
+                            <p class="podium-name">{{ ranking[1].nome }}</p>
+                            <p class="podium-score">{{ "%.1f"|format(ranking[1].media) }}%</p>
+                            <div class="podium-rank">2º</div>
+                        </div>
+                        {% endif %}
+
+                        {% if ranking[0] %}
+                        <div class="podium-place rank-1">
+                            <div class="podium-avatar"><span>{{ ranking[0].nome[0] | upper }}</span></div>
+                            <p class="podium-name">{{ ranking[0].nome }}</p>
+                            <p class="podium-score">{{ "%.1f"|format(ranking[0].media) }}%</p>
+                            <div class="podium-rank"><i class="fas fa-crown"></i> 1º</div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if ranking[2] %}
+                        <div class="podium-place rank-3">
+                            <div class="podium-avatar"><span>{{ ranking[2].nome[0] | upper }}</span></div>
+                            <p class="podium-name">{{ ranking[2].nome }}</p>
+                            <p class="podium-score">{{ "%.1f"|format(ranking[2].media) }}%</p>
+                            <div class="podium-rank">3º</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <ul class="ranking-list">
+                        {% for aluno in ranking %}
+                            <li class="rank-item {% if aluno.nome == session.username %}is-user{% endif %}">
+                                <span class="rank-position">{{ loop.index }}º</span>
+                                <span class="rank-name">{{ aluno.nome }}</span>
+                                <span class="rank-score">{{ "%.1f"|format(aluno.media) }}%</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-data">Ainda não há dados suficientes para gerar o ranking. Realize algumas provas para começar!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

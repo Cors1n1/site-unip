@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Prova{% endblock %}
+{% block content %}
+<div class="card">
+    {% if prova %}
+        <h1>{{ prova.titulo }}</h1>
+        <p style="font-style: italic; color: var(--secondary-text-color);">Curso: {{ prova.curso }}</p>
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+        
+        <div id="timer-container" style="text-align: right; margin-bottom: 10px;">
+            <p>Tempo restante: <span id="timer" style="font-weight: bold; color: var(--danger-color);"></span></p>
+        </div>
+        
+        <form id="prova-form" action="{{ url_for('corrigir_prova', prova_id=prova.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% for questao in prova.questoes %}
+            <div class="exercicio-item mb-4 p-3 border rounded">
+                <h5>{{ loop.index }}. {{ questao.pergunta }}</h5>
+                {% if questao.imagem_url %}
+                    <img src="{{ questao.imagem_url }}" alt="Imagem da Questão" style="width: {{ questao.imagem_width | default('100%') }}; height: auto; margin-top: 10px; border-radius: 8px;">
+                {% endif %}
+                <ul class="list-group mt-3">
+                    {% set opcoes_letras = ['A', 'B', 'C', 'D'] %}
+                    {% for opcao in questao.opcoes %}
+                        <li class="list-group-item">
+                            <label>
+                                <input type="radio" name="questao_{{ questao.id }}" value="{{ opcoes_letras[loop.index0] }}" required>
+                                {{ opcao }}
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+            <button type="submit" class="action-btn save-btn mt-3">Verificar Respostas</button>
+        </form>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 40px 0 20px 0;">
+        <a href="{{ url_for('lista_provas') }}" class="action-btn cancel-btn">Voltar para a Lista de Provas</a>
+    
+    {% else %}
+        <h1>Prova não encontrada</h1>
+        <p class="no-data">A prova que você está tentando acessar não existe ou foi removida.</p>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tempoLimite = {{ prova.tempo_limite | default(0) }};
+        const form = document.getElementById('prova-form');
+        let tempoRestante = tempoLimite * 60; 
+        const timerElement = document.getElementById('timer');
+        let timerInterval;
+
+        function formatarTempo(segundos) {
+            const minutos = Math.floor(segundos / 60);
+            const seg = segundos % 60;
+            return `${minutos}:${seg < 10 ? '0' : ''}${seg}`;
+        }
+        
+        function iniciarCronometro() {
+            if (tempoLimite > 0) {
+                timerElement.textContent = formatarTempo(tempoRestante);
+                timerInterval = setInterval(function() {
+                    tempoRestante--;
+                    timerElement.textContent = formatarTempo(tempoRestante);
+                    if (tempoRestante <= 0) {
+                        clearInterval(timerInterval);
+                        alert('Tempo da prova esgotado! Suas respostas serão enviadas automaticamente.');
+                        form.submit();
+                    }
+                }, 1000);
+            } else {
+                timerElement.textContent = 'Tempo ilimitado';
+                timerElement.style.color = 'var(--text-color)';
+            }
+        }
+        
+        iniciarCronometro();
+
+        window.addEventListener('beforeunload', function(event) {
+            if (tempoRestante > 0) { 
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'auto_submit';
+                input.value = 'true';
+                form.appendChild(input);
+                form.submit();
+            }
+        });
+    });
+</script>
+{% endblock %}

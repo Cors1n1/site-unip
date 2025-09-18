@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Gerenciar Resultados{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .results-list {
+            margin-top: 20px;
+        }
+
+        .result-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .result-icon {
+            font-size: 1.8em;
+            color: var(--primary-color);
+            flex-shrink: 0;
+            width: 50px;
+            text-align: center;
+        }
+
+        .result-info {
+            flex-grow: 1;
+        }
+
+        .result-info .user-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+        }
+
+        .result-meta {
+            font-size: 0.9em;
+            color: var(--secondary-text-color);
+        }
+
+        .result-score {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0 20px;
+        }
+
+        .result-actions {
+            margin-left: 20px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">Resultados das Provas</h1>
+        <p>Acesse os resultados salvos das provas realizadas pelos alunos.</p>
+    </div>
+
+    <div class="card-body">
+        {% if resultados %}
+            <div class="results-list">
+                {% for resultado in resultados | sort(attribute='data', reverse=true) %}
+                <div class="result-card">
+                    <div class="result-icon">
+                        <i class="fas fa-poll-h"></i>
+                    </div>
+                    <div class="result-info">
+                        <h3 class="user-name">{{ resultado.usuario }}</h3>
+                        <p class="result-meta">
+                            <strong>Prova:</strong> {{ resultado.titulo_prova }} | 
+                            <strong>Curso:</strong> {{ resultado.curso }} | 
+                            <strong>Data:</strong> {{ resultado.data }}
+                        </p>
+                    </div>
+                    <div class="result-score">
+                        <span>{{ resultado.pontuacao }}/{{ resultado.total_questoes }}</span>
+                    </div>
+                    <div class="result-actions">
+                        <a href="{{ url_for('ver_resultado_prova', resultado_id=resultado.id) }}" class="action-btn edit-btn">Ver Detalhes</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-data mt-3">Nenhum resultado de prova salvo ainda.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

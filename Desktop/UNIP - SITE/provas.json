@@ -1,0 +1,25 @@
+[
+    {
+        "id": "1757349906",
+        "titulo": "Aula 01",
+        "curso": "Lógica de Programação",
+        "data_inicio": "2025-09-08",
+        "data_fim": "2025-09-30",
+        "tempo_limite": "60",
+        "questoes": [
+            {
+                "id": "0",
+                "pergunta": "1+1",
+                "imagem_url": "https://assets.dio.me/WPtrBrep1EGhDgBYvtre03KCfg8T1PwQeXanCHpyHbw/f:webp/q:80/L2FydGljbGVzL2NvdmVyL2I3NDg4MjJkLTEwMDUtNGU1NC1iZjcwLTAxZTEyMTE1OGEwZC5qcGc",
+                "imagem_width": "60%",
+                "opcoes": [
+                    "2",
+                    "4",
+                    "6",
+                    "98"
+                ],
+                "resposta_correta": "A"
+            }
+        ]
+    }
+]

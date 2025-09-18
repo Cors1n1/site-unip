@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório da Plataforma{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <style>
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--surface-color);
+            padding: 25px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px var(--shadow-color);
+        }
+
+        .stat-icon {
+            font-size: 2em;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .stat-icon.total { background-color: #3b82e2; }
+        .stat-icon.age { background-color: #2ecc71; }
+        .stat-icon.hours { background-color: #f1c40f; }
+        .stat-icon.courses { background-color: #9b59b6; }
+        
+        .stat-info .value {
+            font-size: 2em;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+        .stat-info .label {
+            font-size: 0.9em;
+            color: var(--secondary-text-color);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        /* Estilo para os cards dos gráficos */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .chart-card {
+            background-color: var(--surface-color);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+
+        .chart-card h3 {
+            text-align: center;
+            font-size: 1.3em;
+            margin: 0 0 25px 0;
+        }
+
+        @media (max-width: 992px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h1 class="card-title">Relatório da Plataforma</h1>
+        <div class="export-buttons">
+            <a id="export-pdf-btn" href="{{ url_for('exportar', formato='pdf') }}" class="action-btn export-btn">
+                <i class="fas fa-file-pdf" style="margin-right: 8px;"></i>Exportar PDF
+            </a>
+            <a href="{{ url_for('exportar', formato='excel') }}" class="action-btn export-btn">
+                <i class="fas fa-file-excel" style="margin-right: 8px;"></i>Exportar Excel
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+    {% if dados %}
+    <div class="report-grid">
+        <div class="stat-card">
+            <div class="stat-icon total"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+                <div class="value" id="total-alunos">{{ dados.total_alunos }}</div>
+                <div class="label">Total de Alunos</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon age"><i class="fas fa-birthday-cake"></i></div>
+            <div class="stat-info">
+                <div class="value" id="media-idades">{{ dados.media_idades }}</div>
+                <div class="label">Média de Idade</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon hours"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+                <div class="value" id="media-horas">{{ dados.media_horas }}</div>
+                <div class="label">Média de Estudo (h/dia)</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon courses"><i class="fas fa-book-open"></i></div>
+            <div class="stat-info">
+                <div class="value" id="total-cursos">{{ dados.total_cursos }}</div>
+                <div class="label">Total de Cursos</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <div class="chart-card">
+            <h3>Alunos por Curso</h3>
+            <canvas id="alunosPorCursoChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>Distribuição por Faixa Etária</h3>
+            <canvas id="faixaEtariaChart"></canvas>
+        </div>
+    </div>
+    {% else %}
+    <p class="no-data">Não há dados suficientes para gerar um relatório.</p>
+    {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dados = {{ dados | tojson }};
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim();
+
+    if (dados && dados.alunos_por_curso) {
+        const ctxCurso = document.getElementById('alunosPorCursoChart').getContext('2d');
+        new Chart(ctxCurso, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(dados.alunos_por_curso),
+                datasets: [{
+                    label: 'Nº de Alunos',
+                    data: Object.values(dados.alunos_por_curso),
+                    backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e'],
+                    borderColor: 'var(--surface-color)',
+                    borderWidth: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+    }
+
+    if (dados && dados.faixas_idade) {
+        const ctxIdade = document.getElementById('faixaEtariaChart').getContext('2d');
+        new Chart(ctxIdade, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(dados.faixas_idade),
+                datasets: [{
+                    label: 'Nº de Alunos',
+                    data: Object.values(dados.faixas_idade),
+                    backgroundColor: primaryColor,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+    
+    document.querySelectorAll('.value').forEach(el => {
+        const endValue = parseFloat(el.textContent);
+        if (isNaN(endValue)) return;
+        
+        let startValue = 0;
+        const duration = 1500;
+        let startTime = null;
+
+        function animationStep(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const progress = Math.min((timestamp - startTime) / duration, 1);
+            let currentValue = progress * (endValue - startValue) + startValue;
+            
+            if (el.id === 'media-idades' || el.id === 'media-horas') {
+                el.textContent = currentValue.toFixed(1);
+            } else {
+                el.textContent = Math.floor(currentValue);
+            }
+
+            if (progress < 1) {
+                requestAnimationFrame(animationStep);
+            }
+        }
+        requestAnimationFrame(animationStep);
+    });
+
+    const pdfBtn = document.getElementById('export-pdf-btn');
+    if (pdfBtn) {
+        pdfBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            const url = event.currentTarget.href + '?color=' + encodeURIComponent(primaryColor);
+            window.location.href = url;
+        });
+    }
+});
+</script>
+{% endblock %}

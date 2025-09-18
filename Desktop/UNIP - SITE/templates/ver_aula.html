@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ aula.titulo }}{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+
+        .lesson-header {
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .lesson-header h1 {
+            font-size: 2.5em;
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+        }
+
+        .lesson-header .course-tag {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .lesson-content {
+            font-size: 1.1em;
+            line-height: 1.7;
+            color: var(--text-color);
+        }
+        
+        /* Estilos para elementos comuns dentro do conteúdo da aula */
+        .lesson-content h2 {
+            font-size: 1.8em;
+            margin-top: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .lesson-content p {
+            margin-bottom: 20px;
+        }
+        .lesson-content code {
+            background-color: var(--surface-color);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .lesson-content pre {
+            background-color: var(--surface-color);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .lesson-footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end; /* Alinha os botões à direita */
+            gap: 15px;
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if aula %}
+        <div class="lesson-header">
+            <span class="course-tag">{{ aula.curso }}</span>
+            <h1>{{ aula.titulo }}</h1>
+        </div>
+
+        <div class="lesson-content">
+            {{ aula.conteudo | safe }}
+        </div>
+        
+        <div class="lesson-footer">
+            <a href="{{ url_for('lista_aulas') }}" class="action-btn cancel-btn">Voltar para Aulas</a>
+            
+            {% if aula.exercicios %} 
+            <a href="{{ url_for('lista_exercicios') }}" class="action-btn save-btn">Praticar com Exercícios</a>
+            {% endif %}
+        </div>
+
+    {% else %}
+        <div class="text-center">
+            <h1>Aula não encontrada</h1>
+            <p class="no-data">A aula que você está tentando acessar não existe ou foi removida.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

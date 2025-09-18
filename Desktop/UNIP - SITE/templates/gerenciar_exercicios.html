@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Gerenciar Exercícios{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .exercise-list {
+            margin-top: 20px;
+        }
+
+        .exercise-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .exercise-info {
+            flex-grow: 1;
+        }
+
+        .exercise-info .question {
+            font-size: 1.1em;
+            font-weight: 500;
+            margin: 0 0 8px 0;
+            color: var(--text-color);
+        }
+
+        .course-pill {
+            display: inline-block;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--secondary-text-color);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .exercise-actions {
+            margin-left: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* --- CORREÇÃO PARA O BOTÃO --- */
+        .card-header .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        /* --- FIM DA CORREÇÃO --- */
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="card-title m-0">Gerenciar Exercícios</h2>
+        <a href="{{ url_for('criar_exercicio') }}" class="action-btn save-btn">Criar Novo Exercício</a>
+    </div>
+    <div class="card-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if exercicios %}
+            <div class="exercise-list">
+                {% for exercicio in exercicios %}
+                <div class="exercise-card">
+                    <div class="exercise-info">
+                        <p class="question">{{ exercicio.pergunta }}</p>
+                        <span class="course-pill">Curso: {{ exercicio.curso }}</span>
+                    </div>
+                    <div class="exercise-actions">
+                        <a href="{{ url_for('editar_exercicio', exercicio_id=exercicio.id) }}" class="action-btn edit-btn">Editar</a>
+                        <a href="{{ url_for('deletar_exercicio', exercicio_id=exercicio.id) }}" class="action-btn delete-btn" onclick="return confirm('Tem certeza que deseja deletar este exercício?');">Deletar</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-data mt-3">Nenhum exercício cadastrado ainda.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

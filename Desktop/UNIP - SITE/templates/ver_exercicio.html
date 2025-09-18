@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Exercício{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .exercise-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .exercise-header .course-tag {
+            display: inline-block;
+            background-color: var(--background-color);
+            color: var(--secondary-text-color);
+            padding: 5px 15px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            font-size: 0.9em;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .exercise-header h1 {
+            font-size: 1.8em;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .exercise-image {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .exercise-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Container para as opções de resposta */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Duas colunas */
+            gap: 15px;
+        }
+
+        /* Estilo de cada opção */
+        .option-label {
+            display: block;
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        /* Esconde o radio button original */
+        .option-label input[type="radio"] {
+            display: none;
+        }
+
+        /* Estilo da opção selecionada */
+        .option-label input[type="radio"]:checked + .option-content {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .option-label input[type="radio"]:checked + .option-content .option-letter {
+             background-color: var(--primary-color);
+             color: white;
+        }
+
+        .option-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .exercise-footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr; /* Uma coluna em telas menores */
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if exercicio %}
+        <div class="exercise-header">
+            <span class="course-tag">Curso: {{ exercicio.curso }}</span>
+            <h1>{{ exercicio.pergunta }}</h1>
+        </div>
+
+        {% if exercicio.imagem_url %}
+            <div class="exercise-image">
+                <img src="{{ exercicio.imagem_url }}" alt="Imagem do Exercício" style="width: {{ exercicio.imagem_width | default('100%') }};">
+            </div>
+        {% endif %}
+        
+        <form action="{{ url_for('corrigir_exercicio', exercicio_id=exercicio.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="options-grid">
+                {% set opcoes_letras = ['A', 'B', 'C', 'D'] %}
+                {% for i in range(exercicio.opcoes|length) %}
+                    <label class="option-label">
+                        <input type="radio" name="resposta" value="{{ exercicio.opcoes[i] }}" required>
+                        <span class="option-content">
+                            <span class="option-letter">{{ opcoes_letras[i] }}</span>
+                            <span>{{ exercicio.opcoes[i] }}</span>
+                        </span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <div class="exercise-footer">
+                <a href="{{ url_for('lista_exercicios') }}" class="action-btn cancel-btn">Voltar</a>
+                <button type="submit" class="action-btn save-btn">Verificar Resposta</button>
+            </div>
+        </form>
+    
+    {% else %}
+        <div class="text-center">
+            <h1>Exercício não encontrado</h1>
+            <p class="no-data">O exercício que você está tentando acessar não existe ou foi removido.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

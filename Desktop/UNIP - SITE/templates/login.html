@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Cadastro - Sistema Acadêmico</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color-light-default: #4e73df;
+            --primary-color-dark-default: #8da4e1;
+            --primary-color: var(--custom-primary-color, var(--primary-color-light-default));
+            --primary-rgb: 78, 115, 223;
+            --background-color: #f7f9fc;
+            --surface-color: #ffffff;
+            --text-color: #333333;
+            --secondary-text-color: #6c757d;
+            --danger-color: #e74c3c;
+            --border-color: #e0e6ed;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --transition-speed: 0.3s;
+        }
+        
+        body.dark-mode {
+            --primary-color: var(--custom-primary-color, var(--primary-color-dark-default));
+            --primary-rgb: 141, 164, 225;
+            --background-color: #1e1e1e;
+            --surface-color: #2d2d2d;
+            --text-color: #e0e0e0;
+            --secondary-text-color: #cccccc; /* <-- A cor foi alterada aqui para melhorar a leitura. */
+            --danger-color: #c0392b;
+            --border-color: #444444;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+     
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--background-color);
+            transition: background-color var(--transition-speed);
+        }
+
+        .container {
+            position: relative;
+            width: 80%;
+            max-width: 900px;
+            min-height: 500px;
+            background-color: var(--surface-color);
+            border-radius: 10px;
+            box-shadow: 0 14px 28px var(--shadow-color), 0 10px 10px var(--shadow-color);
+            overflow: hidden;
+            transition: all var(--transition-speed);
+        }
+
+        .form-container {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            transition: all 0.6s ease-in-out;
+            width: 50%;
+        }
+
+        .sign-in-container {
+            left: 0;
+            z-index: 2;
+        }
+        
+        .container.right-panel-active .sign-in-container {
+            transform: translateX(100%);
+        }
+
+        .sign-up-container {
+            left: 0;
+            z-index: 1;
+            opacity: 0;
+        }
+
+        .container.right-panel-active .sign-up-container {
+            transform: translateX(100%);
+            opacity: 1;
+            z-index: 5;
+            animation: show 0.6s;
+        }
+
+        .overlay-container {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            overflow: hidden;
+            transition: transform 0.6s ease-in-out;
+            z-index: 100;
+        }
+        
+        .container.right-panel-active .overlay-container {
+            transform: translateX(-100%);
+        }
+
+        .overlay {
+            background: var(--primary-color);
+            background: linear-gradient(to right, var(--primary-color), #3b82e2);
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: 0 0;
+            color: #ffffff;
+            position: relative;
+            left: -100%;
+            height: 100%;
+            width: 200%;
+            transform: translateX(0);
+            transition: transform 0.6s ease-in-out;
+        }
+
+        .container.right-panel-active .overlay {
+            transform: translateX(50%);
+        }
+
+        .overlay-panel {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        /* Remover o padding daqui */
+        text-align: center;
+        top: 0;
+        height: 100%;
+        width: 50%;
+        transform: translateX(0);
+        transition: transform 0.6s ease-in-out;
+    }
+
+    .overlay-panel h1 {
+        color: #ffffff;
+        font-weight: 700;
+        margin-bottom: 10px; /* Adiciona um pequeno espaço abaixo do título */
+    }
+
+    .overlay-panel p {
+        font-weight: 400;
+        margin: 20px 40px 30px; /* Adiciona padding para o texto */
+    }
+
+    @media (max-width: 768px) {
+        .overlay-panel {
+            width: 100%;
+            height: 50%;
+            transform: none !important;
+            /* Adiciona padding horizontal para telas menores */
+            padding: 0 20px;
+        }
+    }
+
+        .overlay-left {
+            transform: translateX(-20%);
+        }
+
+        .container.right-panel-active .overlay-left {
+            transform: translateX(0);
+        }
+
+        .overlay-right {
+            right: 0;
+            transform: translateX(0);
+        }
+
+        .container.right-panel-active .overlay-right {
+            transform: translateX(20%);
+        }
+
+        h1 { font-weight: 600; margin: 0; color: var(--text-color); }
+        .overlay-panel h1 { color: #ffffff; font-weight: 700; }
+        .social-container { margin: 20px 0; }
+        .social-container a {
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 5px;
+            height: 40px;
+            width: 40px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: border-color var(--transition-speed);
+        }
+        .social-container a:hover {
+            border-color: var(--primary-color);
+        }
+        p { font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: 0.5px; margin: 20px 0 30px; }
+        .overlay-panel p { font-weight: 400; }
+        span.switch-text { font-size: 12px; }
+        
+        form {
+            background-color: var(--surface-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 0 50px;
+            height: 100%;
+            text-align: center;
+        }
+
+        input {
+            background-color: var(--background-color);
+            border: none;
+            padding: 12px 15px;
+            margin: 8px 0;
+            width: 100%;
+            border-radius: 8px;
+            box-sizing: border-box;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            transition: border-color var(--transition-speed);
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        button {
+            border-radius: 20px;
+            border: 1px solid var(--primary-color);
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 12px 45px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: transform 80ms ease-in, background-color var(--transition-speed), border-color var(--transition-speed);
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button.ghost {
+            background-color: transparent;
+            border-color: #ffffff;
+            color: #ffffff;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        button:focus {
+            outline: none;
+        }
+
+        .forgot-password {
+            color: var(--secondary-text-color);
+            font-size: 14px;
+            text-decoration: none;
+            margin: 15px 0;
+            transition: color var(--transition-speed);
+        }
+        .forgot-password:hover {
+            color: var(--primary-color);
+        }
+        .flash-message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: 1px solid;
+            text-align: left;
+            width: 100%;
+            box-sizing: border-box;
+            animation: fadeIn 0.5s;
+        }
+        .flash-message.danger {
+            color: var(--danger-color);
+            background-color: rgba(231, 76, 60, 0.1);
+            border-color: rgba(231, 76, 60, 0.3);
+        }
+        .flash-message.success {
+            color: #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+            border-color: rgba(40, 167, 69, 0.3);
+        }
+
+        /* Animações */
+        @keyframes show {
+            0%, 49.99% { opacity: 0; z-index: 1; }
+            50%, 100% { opacity: 1; z-index: 5; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+        
+        /* --- ESTILO DA LÂMPADA DE TEMA --- */
+        .theme-lamp-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            cursor: pointer;
+            width: 40px;
+            height: 60px;
+            z-index: 10;
+        }
+        .lamp-top {
+            width: 20px;
+            height: 30px;
+            background-color: #7d7d7d;
+            border-radius: 5px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+        .lamp-bulb {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+            left: 0;
+            transition: all 0.3s ease;
+        }
+        .pull-chain {
+            width: 2px;
+            height: 20px;
+            background-color: #999;
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.2s ease;
+        }
+        .pull-chain::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background-color: #999;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        body:not(.dark-mode) .lamp-bulb {
+            background-color: #ffe89e;
+            box-shadow: 0 0 15px 5px #ffe89e;
+        }
+        .theme-lamp-container.pulling .pull-chain {
+            height: 25px;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                min-height: 600px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .form-container, .overlay-container {
+                width: 100%;
+                left: 0;
+                top: 0;
+                height: 50%;
+                min-height: 300px;
+                transform: none !important;
+            }
+            .overlay-container {
+                top: 50%;
+            }
+            .overlay {
+                width: 100%;
+                left: 0;
+                top: -100%;
+                height: 200%;
+                transform: none !important;
+            }
+            .overlay-panel {
+                width: 100%;
+                height: 50%;
+                transform: none !important;
+                padding: 0 20px;
+            }
+            .overlay-right {
+                top: 50%;
+                right: auto;
+            }
+            .overlay-left {
+                top: 0;
+            }
+            .container.right-panel-active .sign-in-container,
+            .container.right-panel-active .sign-up-container {
+                transform: translateY(100%);
+            }
+            .container.right-panel-active .overlay-container {
+                transform: translateY(-100%);
+            }
+            .form-container, .overlay-container {
+                position: relative;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="theme-lamp" class="theme-lamp-container" title="Alterar Tema">
+        <div class="lamp-top"></div>
+        <div class="lamp-bulb"></div>
+        <div class="pull-chain"></div>
+    </div>
+    <div class="container" id="container">
+        <div class="form-container sign-in-container">
+            <form action="{{ url_for('login') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h1>Fazer Login</h1>
+                <div class="social-container">
+                    <a href="#" class="social"><i class="fab fa-google-plus-g"></i></a>
+                    <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <span class="switch-text"></span>
+                <input type="text" placeholder="Usuário" name="username" required>
+                <input type="password" placeholder="Senha" name="password" required>
+                <a href="{{ url_for('esqueci_a_senha') }}" class="forgot-password">Esqueceu sua senha?</a>
+                <button type="submit">Entrar</button>
+            </form>
+        </div>
+
+        <div class="form-container sign-up-container">
+            <form action="{{ url_for('register') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h1>Criar Conta</h1>
+                <div class="social-container">
+                    <a href="URL_DO_GOOGLE_PLUS" class="social"><i class="fab fa-google-plus-g"></i></a>
+                    <a href="URL_DO_FACEBOOK" class="social"><i class="fab fa-facebook-f"></i></a>
+                    <a href="URL_DO_GITHUB" class="social"><i class="fab fa-github"></i></a>
+                    <a href="URL_DO_LINKEDIN" class="social"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <span class="switch-text"></span>
+                <input type="text" placeholder="Nome Completo" name="nome" required>
+                <input type="email" placeholder="Email" name="email" required>
+                <input type="password" placeholder="Senha" name="password" required>
+                <button type="submit">Criar Conta</button>
+            </form>
+        </div>
+
+        <div class="overlay-container">
+            <div class="overlay">
+                <div class="overlay-panel overlay-left">
+                    <h1>Bem-vindo(a) de volta!</h1>
+                    <p>Para se manter conectado, faça login com suas informações.</p>
+                    <button class="ghost" id="signIn">Entrar</button>
+                </div>
+                <div class="overlay-panel overlay-right">
+                    <h1>Olá, Amigo(a)!</h1>
+                    <p>Cadastre-se para ter acesso completo a todos os recursos do site.</p>
+                    <button class="ghost" id="signUp">Criar Conta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const signUpButton = document.getElementById('signUp');
+        const signInButton = document.getElementById('signIn');
+        const container = document.getElementById('container');
+        
+        signUpButton.addEventListener('click', () => {
+            container.classList.add('right-panel-active');
+        });
+
+        signInButton.addEventListener('click', () => {
+            container.classList.remove('right-panel-active');
+        });
+
+        const themeLamp = document.getElementById('theme-lamp');
+        const body = document.body;
+        
+        function applyTheme(theme) {
+            body.classList.toggle('dark-mode', theme === 'dark');
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(savedTheme);
+        });
+        
+        if (themeLamp) {
+            themeLamp.addEventListener('click', () => {
+                const newTheme = body.classList.contains('dark-mode') ? 'light' : 'dark';
+                applyTheme(newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+        }
+    </script>
+</body>
+</html>

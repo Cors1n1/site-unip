@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Meu Progresso{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+
+        .progress-page-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr; /* Coluna lateral fixa, coluna principal flexível */
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        /* Coluna da Esquerda (Player Card) */
+        .player-card {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+        .player-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 15px auto;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5em;
+            font-weight: 700;
+            border: 4px solid var(--surface-color);
+            outline: 2px solid var(--border-color);
+        }
+        .player-card h2 { font-size: 1.8em; margin: 0; }
+        .player-card .level-badge {
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--primary-color);
+            background-color: var(--background-color);
+            padding: 5px 15px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .xp-bar-container {
+            margin-top: 20px;
+            width: 100%;
+            background-color: var(--background-color);
+            border-radius: 20px;
+            height: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .xp-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #a272f0);
+            border-radius: 20px;
+            width: 0%; /* Inicia em 0, animado via JS */
+            transition: width 1s ease-in-out;
+        }
+        .xp-text { font-size: 0.85em; color: var(--secondary-text-color); margin-top: 8px; }
+
+        /* Coluna da Direita */
+        .main-column-card {
+            background-color: var(--surface-color);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 6px 20px var(--shadow-color);
+            margin-bottom: 30px;
+        }
+        .main-column-card h3 {
+            font-size: 1.5em;
+            margin: 0 0 20px 0;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Barras de Habilidade (Cursos) */
+        .skill-item { margin-bottom: 20px; }
+        .skill-item:last-child { margin-bottom: 0; }
+        .skill-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 600; }
+        .skill-bar-container { width: 100%; background-color: var(--background-color); border-radius: 20px; height: 18px; border: 1px solid var(--border-color); }
+        .skill-bar {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 20px;
+            width: 0%; /* Inicia em 0, animado via JS */
+            transition: width 1s ease-in-out 0.2s;
+        }
+        
+        /* Feed de Atividades */
+        .activity-feed-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .activity-feed-item:last-child { border-bottom: none; }
+        .activity-icon { font-size: 1.5em; color: var(--primary-color); }
+        .activity-info strong { display: block; }
+        .activity-info small { color: var(--secondary-text-color); font-size: 0.85em; }
+        .activity-score { margin-left: auto; font-weight: 700; font-size: 1.2em; }
+
+        @media (max-width: 992px) {
+            .progress-page-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card-body">
+    {% if dados.kpis.provas_realizadas > 0 %}
+        <div class="progress-page-grid">
+            
+            <aside class="sidebar-column">
+                <div class="player-card">
+                    <div class="player-avatar">{{ session.username[0] | upper }}</div>
+                    <h2>{{ session.username }}</h2>
+                    <div class="level-badge">Nível <span id="player-level">1</span></div>
+                    <div class="xp-bar-container">
+                        <div class="xp-bar" id="xp-bar"></div>
+                    </div>
+                    <p class="xp-text"><span id="current-xp">0</span> / <span id="next-level-xp">100</span> XP</p>
+                </div>
+            </aside>
+
+            <div class="main-column">
+                <div class="main-column-card">
+                    <h3>Habilidades nos Cursos</h3>
+                    {% for curso, progresso in dados.progresso_por_curso.items() %}
+                        {% set avg_score = (progresso.data | sum) / progresso.data|length if progresso.data|length > 0 else 0 %}
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span class="skill-name">{{ curso }}</span>
+                                <span class="skill-percentage">{{ "%.0f"|format(avg_score) }}%</span>
+                            </div>
+                            <div class="skill-bar-container">
+                                <div class="skill-bar" data-progress="{{ avg_score }}"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="main-column-card">
+                    <h3>Feed de Atividades Recentes</h3>
+                    <div class="activity-feed-list">
+                        {% for atividade in dados.atividades_recentes %}
+                        <div class="activity-feed-item">
+                            <i class="fas fa-clipboard-check activity-icon"></i>
+                            <div class="activity-info">
+                                <strong>{{ atividade.titulo }}</strong>
+                                <small>{{ atividade.data }}</small>
+                            </div>
+                            <div class="activity-score">{{ atividade.pontuacao }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p class="no-data">Realize sua primeira prova para começar sua jornada e desbloquear seu painel de progresso!</p>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const totalXp = {{ dados.kpis.total_pontos | default(0) }};
+        
+        const xpPerLevel = 100;
+        const level = Math.floor(totalXp / xpPerLevel) + 1;
+        const xpForCurrentLevel = totalXp % xpPerLevel;
+        const nextLevelXp = xpPerLevel;
+        const xpPercentage = (xpForCurrentLevel / nextLevelXp) * 100;
+
+        document.getElementById('player-level').textContent = level;
+        document.getElementById('current-xp').textContent = xpForCurrentLevel;
+        document.getElementById('next-level-xp').textContent = nextLevelXp;
+        
+        setTimeout(() => {
+            const xpBar = document.getElementById('xp-bar');
+            if (xpBar) {
+                xpBar.style.width = xpPercentage + '%';
+            }
+            
+            document.querySelectorAll('.skill-bar').forEach(bar => {
+                const progress = bar.dataset.progress || 0;
+                bar.style.width = progress + '%';
+            });
+        }, 300); 
+    });
+</script>
+{% endblock %}

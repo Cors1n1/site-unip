@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Meu Perfil{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+
+        /* Contêiner principal com grid de 2 colunas */
+        .profile-grid-container {
+            display: grid;
+            grid-template-columns: 300px 1fr; /* Coluna fixa à esquerda, coluna flexível à direita */
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        /* Card Principal (Esquerda) */
+        .profile-main-card {
+            background-color: var(--surface-color);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 6px 20px var(--shadow-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .profile-avatar-container {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 20px auto;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4em;
+            font-weight: 700;
+            border: 5px solid var(--background-color);
+            outline: 2px solid var(--primary-color);
+            overflow: hidden;
+        }
+        .profile-avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-main-card h2 {
+            font-size: 1.8em;
+            margin: 0 0 5px 0;
+        }
+        .profile-main-card .user-role {
+            font-size: 1em;
+            font-weight: 500;
+            color: var(--secondary-text-color);
+            background-color: var(--background-color);
+            padding: 5px 15px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        /* Seção de Detalhes (Direita) */
+        .profile-details-section {
+            background-color: var(--surface-color);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px var(--shadow-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .details-group {
+            margin-bottom: 25px;
+        }
+        .details-group h3 {
+            font-size: 1.2em;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--secondary-text-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin: 0 0 15px 0;
+        }
+
+        .info-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .info-line i {
+            font-size: 1.2em;
+            color: var(--primary-color);
+            margin-top: 4px;
+        }
+        .info-line-content .label {
+            font-weight: 600;
+            display: block;
+            color: var(--text-color);
+        }
+        .info-line-content .value {
+            color: var(--secondary-text-color);
+            font-size: 0.95em;
+        }
+
+        /* Estilo das "Pills" de Cursos */
+        .course-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        .course-pill {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        /* Botões de Ação */
+        .profile-actions-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .profile-btn {
+            flex-basis: 160px;
+            flex-grow: 1;
+            max-width: 200px;
+            height: 45px;
+            padding: 0 20px;
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .profile-btn--primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: 2px solid var(--primary-color);
+        }
+        .profile-btn--secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        .profile-btn--danger {
+            background-color: transparent;
+            color: var(--danger-color);
+            border: 2px solid var(--danger-color);
+        }
+        .profile-btn:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        #profile_pic { display: none; }
+
+        /* Responsividade */
+        @media (max-width: 992px) {
+            .profile-grid-container {
+                grid-template-columns: 1fr; /* Muda para coluna única em telas menores */
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-grid-container">
+    
+    <div class="profile-main-card">
+        <div class="profile-avatar-container">
+            {% if aluno and aluno.profile_pic %}
+                <img src="{{ url_for('static', filename='uploads/profile_pics/' + aluno.profile_pic) }}" alt="Foto de Perfil">
+            {% else %}
+                <span>{{ session.username[0] | upper }}</span>
+            {% endif %}
+        </div>
+        <h2>{{ aluno.nome if aluno else session.username }}</h2>
+        <span class="user-role">{{ session.role | capitalize }}</span>
+    </div>
+
+    <div class="profile-details-section">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="details-group">
+            <h3>Suas Informações</h3>
+            {% if aluno %}
+                <div class="info-line">
+                    <i class="fas fa-envelope fa-fw"></i>
+                    <div class="info-line-content">
+                        <span class="label">E-mail</span>
+                        <span class="value">{{ aluno.email if aluno.email else 'Não informado' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-line">
+                    <i class="fas fa-calendar-alt fa-fw"></i>
+                    <div class="info-line-content">
+                        <span class="label">Data de Nascimento</span>
+                        <span class="value">{{ aluno.nascimento if aluno.nascimento else 'Não informado' }}</span>
+                    </div>
+                </div>
+
+                {% if aluno.curso %}
+                <div class="info-line">
+                    <i class="fas fa-book-open fa-fw"></i>
+                    <div class="info-line-content">
+                        <span class="label">Curso(s)</span>
+                        <div class="course-pills">
+                            {% for curso in aluno.curso %}
+                                <span class="course-pill">{{ curso }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if session.get('role') == 'aluno' and aluno.horas_estudo is not none %}
+                <div class="info-line">
+                    <i class="fas fa-clock fa-fw"></i>
+                    <div class="info-line-content">
+                        <span class="label">Média de Estudo</span>
+                        <span class="value">{{ aluno.horas_estudo }} horas/dia</span>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+                <p class="no-data">Não foi encontrado um perfil de aluno correspondente ao seu usuário.</p>
+            {% endif %}
+        </div>
+
+        <div class="details-group">
+            <h3>Ações da Conta</h3>
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="profile-actions-container">
+                    <label for="profile_pic" class="profile-btn profile-btn--secondary">Alterar Foto</label>
+                    <input type="file" name="profile_pic" id="profile_pic" accept="image/png, image/jpeg, image/gif">
+                    
+                    <button type="submit" class="profile-btn profile-btn--primary">Salvar Foto</button>
+                    
+                    {% if aluno and aluno.profile_pic %}
+                    <button type="submit" class="profile-btn profile-btn--danger" formaction="{{ url_for('remover_foto_perfil') }}" onclick="return confirm('Tem certeza que deseja remover a foto de perfil?');">Remover Foto</button>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('alterar_senha') }}" class="profile-btn profile-btn--secondary">Alterar Senha</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

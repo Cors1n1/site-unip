@@ -1,0 +1,18 @@
+[
+    {
+        "username": "ADMIN",
+        "password_hash": "scrypt:32768:8:1$QogK9YyQNSP61pUN$52dd8f10af3c7242a069b7d8259b83e52692ab0075abee7a292b133db75c30022c9d0c35b52e66802e0fa292c1c05eeb62423366f734002c74577754fc9a58da",
+        "role": "admin",
+        "reset_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiVmljdG9yIiwiZXhwIjoxNzU3ODA4OTA0fQ.uoFhDyyPkJiQqZeVRmzWcpYLEhZb_PaJfUamAj9MlO0"
+    },
+    {
+        "username": "Aluno",
+        "password_hash": "scrypt:32768:8:1$zRMvcqaoz1SCKylv$f7978d4b5a784239e29120d7124353aa6d5263fe7224ae5b10d157dcc8b8f1eb9938253cb5d94e94efc2c70dc2080751da17f2c7ce9abe646701e39651ddb867",
+        "role": "aluno"
+    },
+    {
+        "username": "Professor",
+        "password_hash": "scrypt:32768:8:1$JHjpZ0EtrUNBZl5D$76294a61ae9eea10e1586b2f330a4d40ac0a25cad6184246a0d3fb784a3e107eb73780b9d6e02115eec0fa7b319b95e0cbe150f548f1b221abbc7e2cc420d779",
+        "role": "professor"
+    }
+]

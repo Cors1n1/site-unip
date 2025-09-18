@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Gerenciar Administradores{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .container { padding: 0; max-width: 1200px; margin: 40px auto; }
+        .card + .card { margin-top: 30px; }
+        .user-list .user-card { display: flex; align-items: center; padding: 20px; background-color: var(--background-color); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 15px; }
+        .user-avatar { width: 50px; height: 50px; border-radius: 50%; background-color: var(--danger-color); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5em; font-weight: 600; margin-right: 20px; flex-shrink: 0; }
+        .user-info { flex-grow: 1; }
+        .user-info .name { font-size: 1.2em; font-weight: 600; margin: 0; }
+        .user-info .email { font-size: 0.9em; color: var(--secondary-text-color); margin-top: 5px; }
+        .user-actions { margin-left: 20px; display: flex; gap: 10px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 25px; }
+        .form-grid .full-width { grid-column: 1 / -1; }
+        .form-submit-btn { grid-column: 1 / -1; justify-self: end; width: auto; padding: 12px 30px; }
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-submit-btn { justify-self: stretch; width: 100%; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Administradores Cadastrados</h2>
+    </div>
+    <div class="card-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages and 'admin_list' in messages[0].category %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category.split('_')[0] }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <div class="user-list">
+            {% for admin in admins %}
+            <div class="user-card">
+                <div class="user-avatar">{{ admin.nome[0] | upper }}</div>
+                <div class="user-info">
+                    <h3 class="name">{{ admin.nome }}</h3>
+                    <p class="email">{{ admin.email if admin.email else 'E-mail não cadastrado' }}</p>
+                </div>
+                <div class="user-actions">
+                     <a href="{{ url_for('editar_admin', nome_do_admin=admin.nome) }}" class="action-btn edit-btn">Editar</a>
+                     <a href="{{ url_for('deletar_admin', nome_do_admin=admin.nome) }}" class="action-btn delete-btn" onclick="return confirm('Tem certeza que deseja deletar este administrador? Esta ação não pode ser desfeita.');">Deletar</a>
+                </div>
+            </div>
+            {% else %}
+                <p class="no-data">Nenhum administrador cadastrado ainda.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Cadastrar Novo Administrador</h2>
+    </div>
+    <div class="card-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages and 'admin_form' in messages[0].category %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category.split('_')[0] }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="post" action="{{ url_for('gerenciar_admins') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nome">Nome Completo (será o username):</label>
+                    <input type="text" id="nome" name="nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="nascimento">Data de Nascimento:</label>
+                    <input type="date" id="nascimento" name="nascimento">
+                </div>
+                <div class="form-group full-width">
+                    <label for="email">E-mail (opcional):</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                <div class="form-group">
+                    <label for="celular">Número de Celular:</label>
+                    <input type="tel" id="celular" name="celular" placeholder="(XX) XXXXX-XXXX">
+                </div>
+                <div class="form-group">
+                    <label for="cep">CEP:</label>
+                    <input type="text" id="cep" name="cep">
+                </div>
+                <div class="form-group full-width">
+                    <label for="rua">Endereço (Rua):</label>
+                    <input type="text" id="rua" name="rua" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="bairro">Bairro:</label>
+                    <input type="text" id="bairro" name="bairro" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="cidade">Cidade:</label>
+                    <input type="text" id="cidade" name="cidade" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="numero">Número:</label>
+                    <input type="text" id="numero" name="numero">
+                </div>
+                <div class="form-group">
+                    <label for="complemento">Complemento:</label>
+                    <input type="text" id="complemento" name="complemento">
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="form-submit-btn">Adicionar Admin</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('cep').addEventListener('blur', function() {
+        const cep = this.value.replace(/\D/g, '');
+        if (cep.length === 8) {
+            fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.erro) {
+                        document.getElementById('rua').value = data.logradouro;
+                        document.getElementById('bairro').value = data.bairro;
+                        document.getElementById('cidade').value = data.localidade;
+                    } else {
+                        alert('CEP não encontrado.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar o CEP:', error);
+                    alert('Erro ao buscar o CEP. Tente novamente.');
+                });
+        }
+    });
+</script>
+{% endblock %}

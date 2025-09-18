@@ -1,0 +1,297 @@
+{% extends "base_sem_navbar.html" %}
+
+{% block title %}Completar Perfil{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        /* Variáveis de tema para a página de perfil */
+        :root {
+            --primary-color-light-default: #4e73df;
+            --primary-color-dark-default: #8da4e1;
+            --primary-color: var(--custom-primary-color, var(--primary-color-light-default));
+            --primary-rgb: 78, 115, 223;
+            --background-color: #f7f9fc;
+            --surface-color: #ffffff;
+            --text-color: #333333;
+            --secondary-text-color: #6c757d;
+            --danger-color: #e74c3c;
+            --border-color: #e0e6ed;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --transition-speed: 0.3s;
+        }
+        
+        body.dark-mode {
+            --primary-color: var(--custom-primary-color, var(--primary-color-dark-default));
+            --primary-rgb: 141, 164, 225;
+            --background-color: #1e1e1e;
+            --surface-color: #2d2d2d;
+            --text-color: #e0e0e0;
+            --secondary-text-color: #cccccc;
+            --danger-color: #c0392b;
+            --border-color: #444444;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- ESTILO DA LÂMPADA DE TEMA --- */
+        .theme-lamp-container {
+            position: fixed;
+            top: 20px;
+            right: 20px; /* Alterado para ficar no canto superior direito */
+            cursor: pointer;
+            width: 40px;
+            height: 60px;
+            z-index: 10;
+        }
+        .lamp-top {
+            width: 20px;
+            height: 30px;
+            background-color: #7d7d7d;
+            border-radius: 5px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+        .lamp-bulb {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+            left: 0;
+            transition: all 0.3s ease;
+        }
+        .pull-chain {
+            width: 2px;
+            height: 20px;
+            background-color: #999;
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.2s ease;
+        }
+        .pull-chain::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background-color: #999;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        body:not(.dark-mode) .lamp-bulb {
+            background-color: #ffe89e;
+            box-shadow: 0 0 15px 5px #ffe89e;
+        }
+        .theme-lamp-container.pulling .pull-chain {
+            height: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 25px;
+        }
+        .form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+        .form-actions {
+            grid-column: 1 / -1;
+            justify-self: end;
+        }
+        /* Estilo para o seletor de cursos em "pills" */
+        .course-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .course-selector label {
+            display: inline-block;
+            background-color: var(--background-color);
+            color: var(--secondary-text-color);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease-in-out;
+            margin: 0;
+        }
+        .course-selector input[type="checkbox"] {
+            display: none;
+        }
+        .course-selector input[type="checkbox"]:checked + label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .course-selector label:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .card {
+            background-color: var(--surface-color);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-speed) ease;
+        }
+        .card-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* --- CORREÇÃO APLICADA AQUI --- */
+        .action-btn.save-btn {
+            background-color: var(--primary-color);
+            color: white; /* Garante que o texto seja branco para um bom contraste */
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+        .action-btn.save-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        /* --- FIM DA CORREÇÃO --- */
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-actions { justify-self: stretch; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div id="theme-lamp" class="theme-lamp-container" title="Alterar Tema">
+    <div class="lamp-top"></div>
+    <div class="lamp-bulb"></div>
+    <div class="pull-chain"></div>
+</div>
+<div class="card">
+    <div class="card-header">
+        <h1>Complete seu Perfil</h1>
+        <p>Olá, {{ aluno.nome }}! Por favor, preencha as informações abaixo para finalizar seu cadastro.</p>
+    </div>
+    <div class="card-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label class="form-label">Cursos de Interesse:</label>
+                    <div class="course-selector">
+                        {% for curso_nome in cursos %}
+                            <input type="checkbox" id="curso_{{ loop.index }}" name="curso" value="{{ curso_nome }}" {% if curso_nome in aluno.curso %}checked{% endif %}>
+                            <label for="curso_{{ loop.index }}">{{ curso_nome }}</label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="horas_estudo">Média de Horas de Estudo (por dia):</label>
+                    <input type="number" step="0.5" id="horas_estudo" name="horas_estudo" required value="{{ aluno.horas_estudo }}" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="nascimento">Data de Nascimento:</label>
+                    <input type="date" id="nascimento" name="nascimento" value="{{ aluno.nascimento }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="celular">Número de Celular:</label>
+                    <input type="tel" id="celular" name="celular" placeholder="(XX) XXXXX-XXXX" value="{{ aluno.celular }}">
+                </div>
+                <div class="form-group full-width">
+                    <label for="cep">CEP:</label>
+                    <input type="text" id="cep" name="cep" value="{{ aluno.cep }}">
+                </div>
+                <div class="form-group full-width">
+                    <label for="rua">Endereço (Rua):</label>
+                    <input type="text" id="rua" name="rua" value="{{ aluno.rua }}" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="bairro">Bairro:</label>
+                    <input type="text" id="bairro" name="bairro" value="{{ aluno.bairro }}" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="cidade">Cidade:</label>
+                    <input type="text" id="cidade" name="cidade" value="{{ aluno.cidade }}" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="numero">Número:</label>
+                    <input type="text" id="numero" name="numero" value="{{ aluno.numero }}">
+                </div>
+                <div class="form-group">
+                    <label for="complemento">Complemento:</label>
+                    <input type="text" id="complemento" name="complemento" value="{{ aluno.complemento }}">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="action-btn save-btn">Salvar Informações</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('cep').addEventListener('blur', function() {
+        const cep = this.value.replace(/\D/g, '');
+        if (cep.length === 8) {
+            fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.erro) {
+                        document.getElementById('rua').value = data.logradouro;
+                        document.getElementById('bairro').value = data.bairro;
+                        document.getElementById('cidade').value = data.localidade;
+                    } else {
+                        alert('CEP não encontrado.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar o CEP:', error);
+                    alert('Erro ao buscar o CEP. Tente novamente.');
+                });
+        }
+    });
+
+    const themeLamp = document.getElementById('theme-lamp');
+    const body = document.body;
+    
+    function applyTheme(theme) {
+        body.classList.toggle('dark-mode', theme === 'dark');
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(savedTheme);
+    });
+    
+    if (themeLamp) {
+        themeLamp.addEventListener('click', () => {
+            const newTheme = body.classList.contains('dark-mode') ? 'light' : 'dark';
+            applyTheme(newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+    }
+</script>
+{% endblock %}

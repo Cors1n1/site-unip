@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Gerenciar Aulas{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .lessons-list {
+            margin-top: 20px;
+        }
+
+        .lesson-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .lesson-info {
+            flex-grow: 1;
+        }
+
+        .lesson-info .title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+        }
+
+        .course-pill {
+            display: inline-block;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--secondary-text-color);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .lesson-actions {
+            margin-left: 20px;
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="card-title m-0">Gerenciar Aulas</h2>
+        <a href="{{ url_for('criar_aula') }}" class="action-btn save-btn">Criar Nova Aula</a>
+    </div>
+
+    <div class="card-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if aulas %}
+            <div class="lessons-list">
+                {% for aula in aulas %}
+                <div class="lesson-card">
+                    <div class="lesson-info">
+                        <h3 class="title">{{ aula.titulo }}</h3>
+                        <span class="course-pill">{{ aula.curso }}</span>
+                    </div>
+                    <div class="lesson-actions">
+                        <a href="{{ url_for('editar_aula', aula_id=aula.id) }}" class="action-btn edit-btn">Editar</a>
+                        <a href="{{ url_for('deletar_aula', aula_id=aula.id) }}"
+                           class="action-btn delete-btn"
+                           onclick="return confirm('Tem certeza que deseja deletar esta aula?');">
+                           Deletar
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-data mt-3">Nenhuma aula cadastrada ainda.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

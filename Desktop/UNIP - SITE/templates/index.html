@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Hub Principal - Sistema Acadêmico{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .upcoming-list a, .sidebar-list a { text-decoration: none; color: inherit; }
+        .log-item { display: flex; gap: 15px; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); }
+        .sidebar-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .log-icon { font-size: 1.2em; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: white; }
+        .log-icon.info { background-color: var(--primary-color); }
+        .log-icon.warning { background-color: #f39c12; }
+        .log-icon.error { background-color: var(--danger-color); }
+        .log-info strong { display: block; font-size: 0.9em; color: var(--text-color); }
+        .log-info small { font-size: 0.8em; color: var(--secondary-text-color); }
+        .hub-card.sortable-ghost { opacity: 0.4; background-color: var(--primary-color); }
+        .hub-card.sortable-chosen { cursor: grabbing; }
+
+        .sidebar-item-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: var(--background-color);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+        }
+        .sidebar-item-card:hover {
+            border-color: var(--primary-color);
+            transform: translateX(5px);
+        }
+        .sidebar-item-icon {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: white;
+        }
+        .sidebar-item-icon.user-icon { background-color: #3b82e2; }
+        .sidebar-item-icon.quiz-icon { background-color: #9b59b6; }
+
+        .sidebar-item-info strong {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        .sidebar-item-info small {
+            color: var(--secondary-text-color);
+            font-size: 0.8em;
+        }
+        /* --- FIM DO NOVO ESTILO --- */
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="main-content">
+        <div class="hero-banner" id="hub-hero">
+            <div class="hero-content">
+                <h1>Bem-vindo(a) de volta, {{ session.username }}!</h1>
+                <p>Sua jornada de aprendizado continua aqui. Organize seus atalhos como preferir!</p>
+                <a href="{{ url_for('lista_aulas') }}" class="cta-button">Ver Aulas</a>
+            </div>
+        </div>
+
+        {% if session.get('role') == 'aluno' and aluno %}
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <i class="fas fa-chart-line kpi-icon"></i>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ "%.1f"|format(aluno.media_geral|default(0)) }}%</div>
+                    <div class="kpi-label">Média Geral</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <i class="fas fa-clipboard-check kpi-icon"></i>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ aluno.provas_feitas|default(0) }}</div>
+                    <div class="kpi-label">Provas Realizadas</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <i class="fas fa-medal kpi-icon"></i>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ aluno.conquistas|length }}</div>
+                    <div class="kpi-label">Conquistas</div>
+                </div>
+            </div>
+        </div>
+        {% elif session.get('role') in ['professor', 'admin'] %}
+        <div class="kpi-grid">
+             <div class="kpi-card">
+                <i class="fas fa-users kpi-icon"></i>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ professor_kpis.total_alunos|default(0) }}</div>
+                    <div class="kpi-label">Alunos na Turma</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <i class="fas fa-file-alt kpi-icon"></i>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ professor_kpis.total_provas|default(0) }}</div>
+                    <div class="kpi-label">Provas Criadas</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <i class="fas fa-chart-bar kpi-icon"></i>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ "%.1f"|format(professor_kpis.media_geral_turma|default(0)) }}%</div>
+                    <div class="kpi-label">Média da Turma</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <section class="dashboard-hub" id="dashboard-hub">
+            {% for card in hub_cards %}
+                <a id="{{ card.id }}" href="{{ url_for(card.endpoint) }}" class="hub-card">
+                    <div class="hub-card-icon"><i class="{{ card.icon }}"></i></div>
+                    <h3>{{ card.title }}</h3>
+                </a>
+            {% endfor %}
+        </section>
+    </div>
+
+    <aside class="activity-sidebar">
+        {% if session.get('role') == 'aluno' %}
+            <div class="sidebar-widget">
+                <h3>Últimas Conquistas</h3>
+                <ul class="achievements-list">
+                    {% for conquista in aluno.conquistas | reverse %}
+                        {% if loop.index <= 4 %}
+                        <li class="achievement-item">
+                            <div class="achievement-icon-wrapper"><i class="fas fa-medal"></i></div>
+                            <div class="achievement-info">
+                                <strong>{{ conquista.titulo }}</strong>
+                                <small>Desbloqueado em {{ conquista.data }}</small>
+                            </div>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="sidebar-widget">
+                <h3>Próximas Atividades</h3>
+                <ul class="upcoming-list">
+                    {% for atividade in proximas_atividades %}
+                    <a href="{{ atividade.link }}">
+                        <li class="upcoming-item">
+                            {% if atividade.tipo == 'prova' %}
+                                <div class="upcoming-icon" style="background-color: #e74c3c;"><i class="fas fa-flag-checkered"></i></div>
+                            {% else %}
+                                <div class="upcoming-icon" style="background-color: #f39c12;"><i class="fas fa-pencil-alt"></i></div>
+                            {% endif %}
+                            <div class="upcoming-info">
+                                <strong>{{ atividade.titulo }}</strong>
+                                <small>{{ atividade.info }}</small>
+                            </div>
+                        </li>
+                    </a>
+                    {% else %}
+                    <p class="no-data" style="font-size: 0.9em;">Nenhuma atividade pendente.</p>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        {% elif session.get('role') == 'professor' %}
+            <div class="sidebar-widget">
+                <h3>Últimos Alunos Cadastrados</h3>
+                <ul class="sidebar-list">
+                    {% for aluno in sidebar_data.ultimos_alunos | reverse %}
+                        <li>
+                            <a href="{{ url_for('editar_aluno', nome_do_aluno=aluno.nome) }}" class="sidebar-item-card">
+                                <div class="sidebar-item-icon user-icon"><i class="fas fa-user-plus"></i></div>
+                                <div class="sidebar-item-info">
+                                    <strong>{{ aluno.nome }}</strong>
+                                    <small>Idade: {{ aluno.idade if aluno.idade else 'N/A' }}</small>
+                                </div>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="no-data" style="font-size: 0.9em;">Nenhum aluno recente.</li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('lista_alunos') }}" class="view-all-link">Ver Todos...</a>
+            </div>
+            <div class="sidebar-widget">
+                <h3>Últimas Provas Criadas</h3>
+                <ul class="sidebar-list">
+                    {% for prova in sidebar_data.ultimas_provas %}
+                        <li>
+                            <a href="{{ url_for('editar_prova', prova_id=prova.id) }}" class="sidebar-item-card">
+                                <div class="sidebar-item-icon quiz-icon"><i class="fas fa-file-signature"></i></div>
+                                <div class="sidebar-item-info">
+                                    <strong>{{ prova.titulo }}</strong>
+                                    <small>Curso: {{ prova.curso }}</small>
+                                </div>
+                            </a>
+                        </li>
+                    {% else %}
+                         <li class="no-data" style="font-size: 0.9em;">Nenhuma prova recente.</li>
+                    {% endfor %}
+                </ul>
+                 <a href="{{ url_for('gerenciar_provas') }}" class="view-all-link">Ver Todas...</a>
+            </div>
+
+        {% elif session.get('role') == 'admin' %}
+            <div class="sidebar-widget">
+                <h3>Logs Recentes</h3>
+                <ul class="sidebar-list">
+                    {% for log in sidebar_data.ultimos_logs | reverse %}
+                        <li class="log-item">
+                            {% if log.level == 'INFO' %}
+                                <div class="log-icon info"><i class="fas fa-info-circle"></i></div>
+                            {% elif log.level == 'WARNING' %}
+                                <div class="log-icon warning"><i class="fas fa-exclamation-triangle"></i></div>
+                            {% else %}
+                                <div class="log-icon error"><i class="fas fa-times-circle"></i></div>
+                            {% endif %}
+                            <div class="log-info">
+                                <strong>{{ log.message }}</strong>
+                                <small>{{ log.timestamp }}</small>
+                            </div>
+                        </li>
+                    {% else %}
+                         <li class="no-data" style="font-size: 0.9em;">Nenhum log para exibir.</li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('view_logs') }}" class="view-all-link">Ver Todos...</a>
+            </div>
+        {% endif %}
+    </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const hubContainer = document.getElementById('dashboard-hub');
+    if (hubContainer) {
+        new Sortable(hubContainer, {
+            animation: 150,
+            ghostClass: 'sortable-ghost',
+            chosenClass: 'sortable-chosen',
+            onEnd: function (evt) {
+                const order = [];
+                for (let item of evt.to.children) {
+                    order.push(item.id);
+                }
+                
+                fetch("{{ url_for('salvar_ordem_hub') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({ order: order })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Ordem salva:', data.status);
+                })
+                .catch(error => console.error('Erro ao salvar a ordem:', error));
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

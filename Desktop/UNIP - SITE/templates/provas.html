@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Provas Disponíveis{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .course-section {
+            margin-bottom: 40px;
+        }
+
+        .course-title {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .course-title strong {
+            color: var(--primary-color);
+        }
+
+        .tests-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Estilo da linha de cada prova */
+        .test-row {
+            display: flex;
+            align-items: center;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 25px;
+            text-decoration: none;
+            color: var(--text-color);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .test-row:hover {
+            border-color: var(--primary-color);
+            background-color: var(--background-color);
+            transform: scale(1.02);
+        }
+
+        .test-row-icon {
+            font-size: 1.5em;
+            color: var(--primary-color);
+            margin-right: 25px;
+            flex-shrink: 0;
+        }
+
+        .test-row-content {
+            flex-grow: 1;
+        }
+
+        .test-row-content h3 {
+            font-size: 1.25em;
+            font-weight: 600;
+            margin: 0 0 2px 0;
+        }
+
+        .test-row-content p {
+            font-size: 0.9em;
+            color: var(--secondary-text-color);
+            margin: 0;
+        }
+        
+        /* Estilos para os status das provas */
+        .test-row-status {
+            margin-left: 25px;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-available { background-color: var(--success-color); color: white; }
+        .status-completed { background-color: var(--surface-color); color: var(--secondary-text-color); border: 1px solid var(--border-color); }
+        .status-expired { background-color: var(--danger-color); color: white; }
+        .status-locked { background-color: var(--background-color); color: var(--secondary-text-color); }
+
+        /* Estilo para provas não clicáveis */
+        .test-row.disabled {
+            background-color: var(--background-color);
+            color: var(--secondary-text-color);
+            pointer-events: none; /* Desativa o clique */
+        }
+        .test-row.disabled .test-row-icon,
+        .test-row.disabled .test-row-content h3 {
+            color: var(--secondary-text-color);
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Provas e Avaliações</h1>
+        <p>Selecione uma prova disponível para iniciar a avaliação.</p>
+    </div>
+    
+    <div class="card-body">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if provas_por_curso %}
+        {% for curso, provas in provas_por_curso.items() %}
+            <div class="course-section">
+                <h2 class="course-title">Curso: <strong>{{ curso }}</strong></h2>
+                <div class="tests-list">
+                    {% for prova in provas %}
+                        {% if prova.status == 'Disponível' %}
+                            <a href="{{ url_for('ver_prova', prova_id=prova.id) }}" class="test-row">
+                                <div class="test-row-icon"><i class="fas fa-file-alt"></i></div>
+                                <div class="test-row-content">
+                                    <h3>{{ prova.titulo }}</h3>
+                                    <p>Esta prova está aberta para ser realizada.</p>
+                                </div>
+                                <span class="test-row-status status-available">{{ prova.status }}</span>
+                            </a>
+                        {% else %}
+                            <div class="test-row disabled">
+                                <div class="test-row-icon">
+                                    {% if prova.status == 'Concluída' %}<i class="fas fa-check-circle"></i>
+                                    {% else %}<i class="fas fa-lock"></i>{% endif %}
+                                </div>
+                                <div class="test-row-content">
+                                    <h3>{{ prova.titulo }}</h3>
+                                    {% if prova.status == 'Concluída' %}<p>Você já finalizou esta avaliação.</p>
+                                    {% elif prova.status == 'Expirada' %}<p>O prazo para realizar esta prova terminou.</p>
+                                    {% else %}<p>Esta prova ainda não foi liberada.</p>{% endif %}
+                                </div>
+                                {% if prova.status == 'Concluída' %}<span class="test-row-status status-completed">{{ prova.status }}</span>
+                                {% elif prova.status == 'Expirada' %}<span class="test-row-status status-expired">{{ prova.status }}</span>
+                                {% else %}<span class="test-row-status status-locked">{{ prova.status }}</span>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-data">Nenhuma prova foi publicada pelos administradores ainda.</p>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

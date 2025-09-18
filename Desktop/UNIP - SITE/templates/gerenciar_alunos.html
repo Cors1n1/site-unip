@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% block title %}Gerenciar Alunos{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        .container {
+            padding: 0;
+            max-width: 1200px; /* Mantém a largura máxima */
+            margin: 40px auto;
+        }
+
+        /* Espaçamento entre os cards */
+        .card + .card {
+            margin-top: 30px;
+        }
+
+        .student-list .student-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .student-list .student-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            transform: translateY(-3px);
+        }
+
+        .student-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .student-info {
+            flex-grow: 1;
+        }
+
+        .student-info .name {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .student-meta {
+            font-size: 0.9em;
+            color: var(--secondary-text-color);
+            margin-top: 5px;
+        }
+
+        .student-courses {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .course-pill {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--secondary-text-color);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .student-actions {
+            margin-left: 20px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px 25px; 
+        }
+        
+        .form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .course-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .course-selector label {
+            display: inline-block;
+            background-color: var(--background-color);
+            color: var(--secondary-text-color);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease-in-out;
+            margin: 0;
+        }
+
+        .course-selector input[type="checkbox"] {
+            display: none;
+        }
+
+        .course-selector input[type="checkbox"]:checked + label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .course-selector label:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .form-submit-btn {
+            grid-column: 1 / -1;
+            justify-self: end;
+            width: auto;
+            padding: 12px 30px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-submit-btn {
+                justify-self: stretch;
+                width: 100%;
+            }
+            .student-list .student-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .student-actions {
+                margin-left: 0;
+                width: 100%;
+                display: flex;
+                gap: 10px;
+            }
+            .student-actions .action-btn {
+                flex-grow: 1;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="m-0">Alunos Cadastrados</h2>
+    </div>
+    <div class="card-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="student-list">
+            {% for aluno in alunos %}
+            <div class="student-card">
+                <div class="student-avatar">
+                    {{ aluno.nome[0] | upper }}
+                </div>
+                <div class="student-info">
+                    <h3 class="name">{{ aluno.nome }}</h3>
+                    <div class="student-meta">
+                        <span>Idade: {{ aluno.idade if aluno.idade else 'N/A' }}</span>
+                    </div>
+                    <div class="student-courses">
+                        {% for curso in aluno.curso %}
+                            <span class="course-pill">{{ curso }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="student-actions">
+                    {% if session.get('role') == 'admin' %}
+                        <a href="{{ url_for('editar_aluno', nome_do_aluno=aluno.nome) }}" class="action-btn edit-btn">Editar</a>
+                        <a href="{{ url_for('deletar_aluno', nome_do_aluno=aluno.nome) }}" class="action-btn delete-btn" onclick="return confirm('Tem certeza que deseja deletar este aluno e sua conta de login? Esta ação não pode ser desfeita.');">Deletar</a>
+                    {% else %}
+                        <span>Acesso restrito</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+                <p class="no-data">Nenhum aluno cadastrado ainda.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="m-0">Cadastrar Novo Aluno</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('gerenciar_alunos') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nome">Nome Completo (será o username):</label>
+                    <input type="text" id="nome" name="nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="nascimento">Data de Nascimento:</label>
+                    <input type="date" id="nascimento" name="nascimento" required>
+                </div>
+                <div class="form-group full-width">
+                    <label for="email">E-mail (opcional, para recuperação de senha):</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                <div class="form-group full-width" id="curso_field">
+                    <label class="form-label">Curso(s):</label>
+                    <div class="course-selector">
+                        <input type="checkbox" id="curso_lp" name="curso" value="Lógica de Programação">
+                        <label for="curso_lp">Lógica de Programação</label>
+                        
+                        <input type="checkbox" id="curso_ling" name="curso" value="Linguagens de Programação">
+                        <label for="curso_ling">Linguagens de Programação</label>
+                        
+                        <input type="checkbox" id="curso_alg" name="curso" value="Algorítimos e Estruturas de dados">
+                        <label for="curso_alg">Algorítimos e Estruturas de dados</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="celular">Número de Celular:</label>
+                    <input type="tel" id="celular" name="celular" placeholder="(XX) XXXXX-XXXX">
+                </div>
+                <div class="form-group">
+                    <label for="cep">CEP:</label>
+                    <input type="text" id="cep" name="cep" required>
+                </div>
+                <div class="form-group full-width">
+                    <label for="rua">Endereço (Rua):</label>
+                    <input type="text" id="rua" name="rua" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="bairro">Bairro:</label>
+                    <input type="text" id="bairro" name="bairro" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="cidade">Cidade:</label>
+                    <input type="text" id="cidade" name="cidade" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="numero">Número:</label>
+                    <input type="text" id="numero" name="numero" required>
+                </div>
+                <div class="form-group">
+                    <label for="complemento">Complemento:</label>
+                    <input type="text" id="complemento" name="complemento">
+                </div>
+                <div class="form-group">
+                    <label for="horas_estudo">Média de Horas de Estudo (por dia):</label>
+                    <input type="number" step="0.5" id="horas_estudo" name="horas_estudo" required min="0">
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="form-submit-btn">Adicionar Aluno</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('cep').addEventListener('blur', function() {
+        const cep = this.value.replace(/\D/g, '');
+        if (cep.length === 8) {
+            fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.erro) {
+                        document.getElementById('rua').value = data.logradouro;
+                        document.getElementById('bairro').value = data.bairro;
+                        document.getElementById('cidade').value = data.localidade;
+                    } else {
+                        alert('CEP não encontrado.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar o CEP:', error);
+                    alert('Erro ao buscar o CEP. Tente novamente.');
+                });
+        }
+    });
+</script>
+{% endblock %}

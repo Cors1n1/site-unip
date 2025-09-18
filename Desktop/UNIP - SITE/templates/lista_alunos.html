@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Alunos - Sistema de Alunos{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <style>
+        /* --- ESTILO ATUALIZADO PARA A PÁGINA --- */
+        .course-section {
+            margin-bottom: 40px;
+        }
+
+        .course-title {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .course-title strong {
+            color: var(--primary-color);
+        }
+        
+        .student-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .student-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .student-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            transform: translateY(-3px);
+        }
+
+        .student-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .student-info {
+            flex-grow: 1;
+        }
+
+        .student-info .name {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .student-meta {
+            font-size: 0.9em;
+            color: var(--secondary-text-color);
+            margin-top: 5px;
+        }
+
+        .student-courses {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .course-pill {
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            color: var(--secondary-text-color);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .student-actions {
+            margin-left: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* --- CORREÇÃO PARA O CABEÇALHO E BOTÕES --- */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Espaçamento entre a pesquisa e os botões de exportação */
+        }
+
+        .card-header .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .card-header .export-btn {
+            background-color: #5a6268;
+            color: white;
+        }
+        .card-header .export-btn:hover {
+            background-color: #4a4f54;
+        }
+        /* --- FIM DA CORREÇÃO --- */
+
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="card-title">Alunos Cadastrados</h2>
+        
+        <div class="header-actions">
+            <div class="search-bar">
+                <form action="{{ url_for('lista_alunos') }}" method="get" class="search-form">
+                    <input type="text" name="search_query" placeholder="Pesquisar por nome ou curso..." class="search-input" value="{{ request.args.get('search_query', '') }}">
+                    <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+            
+            <div class="export-buttons">
+                <a id="export-pdf-btn" href="{{ url_for('exportar', formato='pdf') }}" class="action-btn export-btn">
+                    <i class="fas fa-file-pdf" style="margin-right: 8px;"></i>Exportar PDF
+                </a>
+                <a href="{{ url_for('exportar', formato='excel') }}" class="action-btn export-btn">
+                    <i class="fas fa-file-excel" style="margin-right: 8px;"></i>Exportar Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        {% if alunos_por_curso %}
+            {% for curso, alunos in alunos_por_curso.items() %}
+                <div class="course-section">
+                    <h2 class="course-title">Curso: <strong>{{ curso }}</strong></h2>
+                    <div class="student-list">
+                        {% for aluno in alunos %}
+                        <div class="student-card">
+                            <div class="student-avatar">{{ aluno.nome[0] | upper }}</div>
+                            <div class="student-info">
+                                <h3 class="name">{{ aluno.nome }}</h3>
+                                <div class="student-meta">
+                                    <span>Idade: {{ aluno.idade if aluno.idade else 'N/A' }}</span> |
+                                    <span>Estudo: {{ aluno.horas_estudo }} h/dia</span>
+                                </div>
+                                <div class="student-courses">
+                                    {% for c in aluno.curso %}
+                                        <span class="course-pill">{{ c }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="student-actions">
+                                {% if session.get('role') == 'admin' %}
+                                    <a href="{{ url_for('editar_aluno', nome_do_aluno=aluno.nome) }}" class="action-btn edit-btn">Editar</a>
+                                    <a href="{{ url_for('deletar_aluno', nome_do_aluno=aluno.nome) }}" class="action-btn delete-btn" onclick="return confirm('Tem certeza que deseja deletar este aluno e sua conta de login?');">Deletar</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-data">Nenhum aluno encontrado.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const pdfBtn = document.getElementById('export-pdf-btn');
+        if (pdfBtn) {
+            pdfBtn.addEventListener('click', (event) => {
+                event.preventDefault();
+                const rootStyles = getComputedStyle(document.documentElement);
+                const currentColor = rootStyles.getPropertyValue('--primary-color').trim();
+                const searchParam = window.location.search;
+                const url = event.currentTarget.href + '?color=' + encodeURIComponent(currentColor) + searchParam;
+                window.location.href = url;
+            });
+        }
+    });
+</script>
+{% endblock %}
